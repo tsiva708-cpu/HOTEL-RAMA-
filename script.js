@@ -406,6 +406,19 @@ function autoScrollWithPause(containerSelector, options = {}) {
     container.addEventListener("mouseleave", startAutoScroll);
     container.addEventListener("focusout", startAutoScroll);
 
+    let syncTimer;
+    container.addEventListener("scroll", () => {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+            let best = 0, min = Infinity;
+            getSlides().forEach((s, i) => {
+                const d = Math.abs(s.offsetLeft - container.scrollLeft);
+                if (d < min) { min = d; best = i; }
+            });
+            currentIndex = Math.min(best, items.length);
+        }, 120);
+    }, { passive: true });
+
     container.dataset.autoScrollReady = "true";
     startAutoScroll();
 }
@@ -474,7 +487,7 @@ autoScrollWithPause(".menu-grid", { cloneCount: 2 });
     if (topBtn) topBtn.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
 
     /* Highlight current section in the menu */
-    const navLinks = $$('#primary-navigation a');
+    const navLinks = $$('#primary-navigation a, .bn-item');
     const spy = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
             if (e.isIntersecting) {
@@ -516,7 +529,7 @@ autoScrollWithPause(".menu-grid", { cloneCount: 2 });
 
     /* Ripple on buttons */
     document.addEventListener('click', (e) => {
-        const btn = e.target.closest('.cta-button, .submit-button, .float-btn');
+        const btn = e.target.closest('.cta-button, .submit-button, .float-btn, .share-btn');
         if (!btn) return;
         const r = btn.getBoundingClientRect();
         const size = Math.max(r.width, r.height);
@@ -543,5 +556,141 @@ autoScrollWithPause(".menu-grid", { cloneCount: 2 });
             }
         });
         addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    }
+})();
+
+
+/* =====================================================
+   MOBILE EXPERIENCE ADDITIONS
+===================================================== */
+(() => {
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const buzz = (ms = 8) => { if (navigator.vibrate) navigator.vibrate(ms); };
+
+    /* App-style bottom bar */
+    const bn = $('.bottom-nav');
+    if (bn) {
+        setTimeout(() => bn.classList.add('show'), 1200);
+        addEventListener('focusin', (e) => { if (e.target.matches('input, textarea')) bn.classList.add('kb'); });
+        addEventListener('focusout', () => bn.classList.remove('kb'));
+        bn.addEventListener('click', (e) => { if (e.target.closest('a')) buzz(); });
+    }
+
+    /* Hero background: lighter parallax on phones */
+    const pbg = $('.parallax-bg');
+    const phone = matchMedia('(max-width: 768px)');
+    let t = false;
+    addEventListener('scroll', () => {
+        if (t || !pbg || !phone.matches) return;
+        t = true;
+        requestAnimationFrame(() => { pbg.style.transform = `translate3d(0, ${scrollY * 0.25}px, 0)`; t = false; });
+    }, { passive: true });
+
+    /* Swipe hint + dots for carousels */
+    const carousel = (sel) => {
+        const box = $(sel);
+        if (!box) return;
+        const dots = document.createElement('div');
+        dots.className = 'dots';
+        dots.setAttribute('aria-hidden', 'true');
+        box.after(dots);
+
+        if (coarse) {
+            const hint = document.createElement('div');
+            hint.className = 'swipe-hint';
+            hint.innerHTML = '<i class="fas fa-hand-pointer"></i> Swipe';
+            box.before(hint);
+            box.addEventListener('touchstart', () => hint.classList.add('gone'), { once: true, passive: true });
+        }
+
+        const real = () => [...box.children].filter((c) => !c.classList.contains('menu-clone'));
+        const build = () => {
+            const n = real().length;
+            dots.innerHTML = '<span></span>'.repeat(n);
+            update();
+        };
+        const update = () => {
+            const kids = [...box.children];
+            const n = real().length;
+            dots.classList.toggle('off', box.scrollWidth <= box.clientWidth + 4 || n < 2);
+            if (!kids.length) return;
+            const b = box.getBoundingClientRect();
+            let best = 0, min = Infinity;
+            kids.forEach((k, i) => {
+                const d = Math.abs(k.getBoundingClientRect().left - b.left);
+                if (d < min) { min = d; best = i; }
+            });
+            [...dots.children].forEach((d, i) => d.classList.toggle('on', i === best % n));
+        };
+        dots.addEventListener('click', (e) => {
+            const i = [...dots.children].indexOf(e.target);
+            const item = real()[i];
+            if (!item) return;
+            buzz();
+            const left = box.scrollLeft + item.getBoundingClientRect().left - box.getBoundingClientRect().left;
+            box.scrollTo({ left, behavior: 'smooth' });
+        });
+        let tick = false;
+        box.addEventListener('scroll', () => {
+            if (tick) return;
+            tick = true;
+            requestAnimationFrame(() => { update(); tick = false; });
+        }, { passive: true });
+        addEventListener('resize', update);
+        new MutationObserver(build).observe(box, { childList: true });
+        build();
+        setTimeout(update, 600);
+    };
+    ['.food-gallery', '.menu-grid', '#review-list'].forEach(carousel);
+
+    /* Drag a finger across the stars to rate */
+    const sr = $('.star-rating');
+    if (sr) {
+        let last = null;
+        sr.addEventListener('touchmove', (e) => {
+            const p = e.touches[0];
+            const el = document.elementFromPoint(p.clientX, p.clientY);
+            const st = el && el.closest('.star');
+            if (st && st.dataset.value !== last) { last = st.dataset.value; st.click(); buzz(10); }
+        }, { passive: true });
+        sr.addEventListener('touchend', () => { last = null; });
+    }
+
+    /* Swipe down to close the photo viewer */
+    const lb = $('#lightbox');
+    if (lb) {
+        const im = $('img', lb);
+        let y0 = null;
+        lb.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+        lb.addEventListener('touchmove', (e) => {
+            if (y0 === null) return;
+            const dy = e.touches[0].clientY - y0;
+            if (dy > 0) {
+                im.style.transition = 'none';
+                im.style.transform = `translateY(${dy}px) scale(${1 - Math.min(dy / 900, 0.3)})`;
+            }
+        }, { passive: true });
+        lb.addEventListener('touchend', (e) => {
+            if (y0 === null) return;
+            const dy = e.changedTouches[0].clientY - y0;
+            im.style.transition = '';
+            im.style.transform = '';
+            if (dy > 90) lb.classList.remove('open');
+            y0 = null;
+        });
+    }
+
+    /* Share button (phone share sheet, or copy link) */
+    const share = $('.share-btn');
+    if (share) {
+        share.addEventListener('click', async () => {
+            const data = { title: 'Hotel Rama', text: 'Hotel Rama - A Taste of Love', url: location.href.split('#')[0] };
+            try {
+                if (navigator.share) await navigator.share(data);
+                else { await navigator.clipboard.writeText(data.url); alert('Link copied!'); }
+            } catch (err) { /* cancelled */ }
+        });
     }
 })();
