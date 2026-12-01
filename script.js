@@ -529,7 +529,7 @@ autoScrollWithPause(".menu-grid", { cloneCount: 2 });
 
     /* Ripple on buttons */
     document.addEventListener('click', (e) => {
-        const btn = e.target.closest('.cta-button, .submit-button, .float-btn, .share-btn');
+        const btn = e.target.closest('.cta-button, .submit-button, .float-btn, .share-btn, .swiggy-btn');
         if (!btn) return;
         const r = btn.getBoundingClientRect();
         const size = Math.max(r.width, r.height);
@@ -597,8 +597,12 @@ autoScrollWithPause(".menu-grid", { cloneCount: 2 });
         dots.setAttribute('aria-hidden', 'true');
         box.after(dots);
 
+        let hint = null;
+        let lastIdx = -1, touching = false;
+        box.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+        box.addEventListener('touchend', () => { setTimeout(() => { touching = false; }, 400); }, { passive: true });
         if (coarse) {
-            const hint = document.createElement('div');
+            hint = document.createElement('div');
             hint.className = 'swipe-hint';
             hint.innerHTML = '<i class="fas fa-hand-pointer"></i> Swipe';
             box.before(hint);
@@ -615,6 +619,7 @@ autoScrollWithPause(".menu-grid", { cloneCount: 2 });
             const kids = [...box.children];
             const n = real().length;
             dots.classList.toggle('off', box.scrollWidth <= box.clientWidth + 4 || n < 2);
+            if (hint) hint.classList.toggle('none', dots.classList.contains('off'));
             if (!kids.length) return;
             const b = box.getBoundingClientRect();
             let best = 0, min = Infinity;
@@ -623,6 +628,8 @@ autoScrollWithPause(".menu-grid", { cloneCount: 2 });
                 if (d < min) { min = d; best = i; }
             });
             [...dots.children].forEach((d, i) => d.classList.toggle('on', i === best % n));
+            kids.forEach((k, i) => k.classList.toggle('is-current', i === best));
+            if (lastIdx !== best % n) { if (touching && lastIdx !== -1) buzz(6); lastIdx = best % n; }
         };
         dots.addEventListener('click', (e) => {
             const i = [...dots.children].indexOf(e.target);
