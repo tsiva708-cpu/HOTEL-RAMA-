@@ -1246,3 +1246,78 @@ footer { transition: opacity .8s ease; }
     .js .metric, .js .google-rating-summary .stars i, .js .contact-item:not(.anim-in) { opacity: 1; transform: none; }
     .js .menu-item.fade-in:not(.active) img, .js .food-item.fade-in:not(.active) img { transform: none; }
 }
+
+
+/* =====================================================
+   MOBILE EXPERIENCE ADDITIONS
+===================================================== */
+* { -webkit-tap-highlight-color: rgba(230, 126, 34, .18); }
+.bottom-nav { display: none; }
+
+/* Share button */
+.share-btn { display: inline-flex; align-items: center; gap: .5rem; margin-top: .7rem; padding: .75rem 1.3rem; border: 1.5px solid #e67e22; border-radius: 30px; background: transparent; color: #a04000; font: 600 .95rem/1 inherit; font-family: inherit; cursor: pointer; position: relative; overflow: hidden; transition: background-color .3s, color .3s, transform .2s; }
+.share-btn:hover { background: #e67e22; color: #fff; }
+
+/* Carousel dots + swipe hint */
+.dots { display: flex; justify-content: center; gap: 7px; margin: .5rem 0 0; }
+.dots.off { display: none; }
+.dots span { width: 8px; height: 8px; border-radius: 8px; background: rgba(230, 126, 34, .3); cursor: pointer; transition: width .35s cubic-bezier(.22, 1, .36, 1), background-color .3s; }
+.dots span.on { width: 24px; background: #e67e22; }
+.dots span::after { content: ""; position: absolute; width: 28px; height: 28px; margin: -10px 0 0 -10px; }
+.dots span { position: relative; }
+.swipe-hint { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 0 0 .6rem; font-size: .85rem; font-weight: 600; color: #a04000; transition: opacity .4s ease, max-height .4s ease; max-height: 30px; }
+.swipe-hint i { animation: swipeHand 1.6s ease-in-out infinite; }
+.swipe-hint.gone { opacity: 0; max-height: 0; margin: 0; overflow: hidden; }
+@keyframes swipeHand { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(10px); } }
+@keyframes callRing { 0%, 100% { box-shadow: 0 8px 20px rgba(160, 64, 0, .45), 0 0 0 0 rgba(230, 126, 34, .5); } 50% { box-shadow: 0 8px 20px rgba(160, 64, 0, .45), 0 0 0 12px rgba(230, 126, 34, 0); } }
+
+/* Touch devices: no sticky hover, real press feedback */
+@media (hover: none) {
+    .review-card:hover { transform: none; }
+    .star:hover:not(.active), .star:hover ~ .star:not(.active) { color: #ccc; }
+    .cta-button:active, .submit-button:active, .share-btn:active { transform: scale(.96); }
+    #menu .menu-item:active, .food-item:active { transform: scale(.98); }
+    .contact-item:active { background: rgba(230, 126, 34, .08); }
+}
+
+@media (max-width: 768px) {
+    html, body { overflow-x: clip; }
+
+    /* Hero: iOS ignores fixed backgrounds, so scroll it and fit the screen */
+    .parallax-bg { background-attachment: scroll; top: -25%; }
+    .parallax-container { height: calc(100vh - 70px); height: calc(100svh - 70px); min-height: 460px; }
+    .parallax-content h1 { font-size: clamp(1.45rem, 6.5vw, 1.9rem); line-height: 1.3; }
+
+    /* Bigger tap targets, no iOS zoom on inputs */
+    .review-form input, .review-form textarea { font-size: 16px; padding: .85rem; }
+    .star-rating { touch-action: pan-y; }
+    .star { display: inline-block; padding: 0 .2rem; }
+    .contact-item { overflow-wrap: anywhere; min-height: 48px; }
+    .share-btn { width: 100%; justify-content: center; min-height: 48px; }
+
+    /* Reviews swipe sideways like the other sections */
+    .reviews-container > * { min-width: 0; }
+    #review-list { flex-direction: row; overflow-x: auto; gap: 1rem; padding-bottom: 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; max-width: 100%; }
+    #review-list::-webkit-scrollbar { display: none; }
+    #review-list .review-card { flex: 0 0 88%; margin: 0; scroll-snap-align: start; }
+
+    /* App-style bottom bar */
+    .float-stack { display: none; }
+    .bottom-nav { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 950; display: flex; align-items: center; justify-content: space-around; height: 62px; padding: 0 6px; background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(230, 126, 34, .18); border-radius: 22px; box-shadow: 0 10px 30px rgba(74, 36, 7, .22); transform: translateY(140%); transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
+    .bottom-nav.show { transform: none; }
+    .bottom-nav.kb { transform: translateY(140%); }
+    .bn-item { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 0 7px; color: #7a6a5f; font-size: .68rem; font-weight: 600; text-decoration: none; }
+    .bn-item i { font-size: 1.15rem; transition: transform .35s cubic-bezier(.22, 1, .36, 1), color .3s; }
+    .bn-item.current { color: #e67e22; }
+    .bn-item.current i { transform: translateY(-2px) scale(1.15); }
+    .bn-item.current::before { content: ""; position: absolute; top: 1px; width: 18px; height: 3px; border-radius: 3px; background: #e67e22; }
+    .bn-item:active i { transform: scale(.85); }
+    .bn-call { flex: 0 0 56px; width: 56px; height: 56px; margin-top: -28px; display: grid; place-items: center; border: 4px solid #f9f7f6; border-radius: 50%; background: linear-gradient(135deg, #e67e22, #a04000); color: #fff; font-size: 1.2rem; text-decoration: none; animation: callRing 2.8s ease-in-out infinite; transition: transform .2s; }
+    .bn-call:active { transform: scale(.92); }
+    footer::after { content: ""; display: block; height: 78px; }
+    #toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bn-call, .swipe-hint i { animation: none !important; }
+}
