@@ -413,3 +413,135 @@ function autoScrollWithPause(containerSelector, options = {}) {
 // Apply to both
 autoScrollWithPause(".food-gallery", { cloneCount: 1 });
 autoScrollWithPause(".menu-grid", { cloneCount: 2 });
+
+/* =====================================================
+   NEW ADDITIONS (original features untouched)
+===================================================== */
+(() => {
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* Splash loader */
+    const loader = $('#loader');
+    const hideLoader = () => {
+        if (!loader || loader.classList.contains('hide')) return;
+        loader.classList.add('hide');
+        setTimeout(() => loader.remove(), 800);
+    };
+    window.addEventListener('load', () => setTimeout(hideLoader, 300));
+    setTimeout(hideLoader, 3000);
+
+    /* Toast instead of alert() */
+    const toast = $('#toast');
+    let toastTimer;
+    window.alert = (msg) => {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    };
+
+    /* Scroll progress, hero fade, floating buttons */
+    const bar = $('.progress');
+    const heroContent = $('.parallax-content');
+    const hero = $('.parallax-container');
+    const fabs = $('.float-stack');
+    let ticking = false;
+    const onScroll = () => {
+        const y = window.scrollY;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        if (bar) bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+        const heroH = hero ? hero.offsetHeight : innerHeight;
+        if (heroContent && !reduce && y < heroH) {
+            heroContent.style.transform = `translate3d(0, ${y * 0.2}px, 0)`;
+            heroContent.style.opacity = Math.max(0, 1 - y / (heroH * 0.65));
+        }
+        const cue = $('.scroll-cue');
+        if (cue) cue.style.opacity = Math.max(0, 1 - y / 150);
+        if (fabs) fabs.classList.toggle('show', y > heroH * 0.7);
+    };
+    addEventListener('scroll', () => {
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(() => { onScroll(); ticking = false; });
+        }
+    }, { passive: true });
+    onScroll();
+
+    const topBtn = $('.float-top');
+    if (topBtn) topBtn.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+
+    /* Highlight current section in the menu */
+    const navLinks = $$('#primary-navigation a');
+    const spy = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+            if (e.isIntersecting) {
+                navLinks.forEach((a) => a.classList.toggle('current', a.getAttribute('href') === '#' + e.target.id));
+            }
+        });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    $$('header[id], section[id]').forEach((s) => spy.observe(s));
+
+    /* Extra scroll reveals */
+    const reveal = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+            if (e.isIntersecting) {
+                e.target.classList.add(e.target.classList.contains('contact-item') ? 'anim-in' : 'active');
+                reveal.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.2 });
+    $$('.contact-item, .metrics-container, .google-rating-summary').forEach((el) => reveal.observe(el));
+
+    /* Rating count-up */
+    const rating = $('.rating');
+    if (rating) {
+        const co = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                co.unobserve(e.target);
+                const t0 = performance.now(), dur = reduce ? 1 : 1500;
+                const tick = (t) => {
+                    const p = Math.min((t - t0) / dur, 1);
+                    e.target.textContent = (4.5 * (1 - Math.pow(1 - p, 3))).toFixed(1) + ' / 5';
+                    if (p < 1) requestAnimationFrame(tick);
+                };
+                requestAnimationFrame(tick);
+            });
+        }, { threshold: 0.6 });
+        co.observe(rating);
+    }
+
+    /* Ripple on buttons */
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cta-button, .submit-button, .float-btn');
+        if (!btn) return;
+        const r = btn.getBoundingClientRect();
+        const size = Math.max(r.width, r.height);
+        const dot = document.createElement('span');
+        dot.className = 'ripple';
+        dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+        btn.appendChild(dot);
+        setTimeout(() => dot.remove(), 650);
+    });
+
+    /* Tap a dish photo to view it full screen */
+    const lb = $('#lightbox');
+    if (lb) {
+        const lbImg = $('img', lb);
+        const close = () => lb.classList.remove('open');
+        document.addEventListener('click', (e) => {
+            const img = e.target.closest('.food-item img, .menu-item img');
+            if (img) {
+                lbImg.src = img.currentSrc || img.src;
+                lbImg.alt = img.alt;
+                lb.classList.add('open');
+            } else if (e.target === lb || e.target.closest('.lb-close')) {
+                close();
+            }
+        });
+        addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    }
+})();
