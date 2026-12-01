@@ -1321,3 +1321,59 @@ footer { transition: opacity .8s ease; }
 @media (prefers-reduced-motion: reduce) {
     .bn-call, .swipe-hint i { animation: none !important; }
 }
+
+
+/* Order on Swiggy button */
+.swiggy-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 48px; padding: 12px 28px; border-radius: 30px; background: #fc8019; color: #fff; font-weight: 700; font-size: 1rem; text-decoration: none; box-shadow: 0 8px 20px rgba(252, 128, 25, .35); transition: background-color .3s, color .3s, transform .3s cubic-bezier(.22, 1, .36, 1); }
+.swiggy-btn:hover { background: #e0700f; transform: translateY(-2px); }
+.swiggy-btn:active { transform: scale(.96); }
+.swiggy-btn i { transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.swiggy-btn:hover i { transform: translateX(6px); }
+.parallax-content .swiggy-btn { margin-left: .8rem; background: transparent; border: 2px solid #fff; box-shadow: none; text-shadow: none; }
+.parallax-content .swiggy-btn:hover { background: #fff; color: #a04000; }
+.menu-order { text-align: center; margin-top: 1.6rem; }
+.contact-info .swiggy-btn { margin-top: .7rem; }
+@media (max-width: 768px) {
+    .parallax-content .swiggy-btn { margin: .8rem 0 0; padding: 12px 22px; font-size: .95rem; }
+    .contact-info .swiggy-btn, .menu-order .swiggy-btn { width: 100%; }
+}
+
+
+/* =====================================================
+   ALIGNMENT FIXES
+===================================================== */
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .9rem; margin-top: 1.4rem; }
+.hero-actions > a { margin: 0 !important; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; line-height: 1.2; text-align: center; box-sizing: border-box; }
+.share-btn { font-size: 1rem; font-weight: 700; min-height: 48px; justify-content: center; }
+.swipe-hint.none { display: none; }
+.is-current { box-shadow: 0 16px 36px rgba(230, 126, 34, .28); }
+
+@media (max-width: 768px) {
+    /* header: centre the menu button with the logo */
+    .mobile-menu-btn { top: 50% !important; transform: translateY(-50%) !important; }
+
+    /* hero buttons: same width, stacked, centred */
+    .hero-actions { flex-direction: column; gap: .8rem; margin-top: 1.2rem; }
+    .hero-actions > a { width: min(280px, 82vw); padding: 12px 20px; font-size: .95rem; }
+
+    /* about: two even tiles, value on top of label */
+    .metrics-container { display: grid !important; grid-template-columns: 1fr 1fr; gap: .9rem; align-items: stretch; margin-bottom: 1.4rem; }
+    .metric { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; margin: 0; padding: 1.1rem .5rem; background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(74, 36, 7, .07); text-align: center; }
+    .metric i { order: 0; margin: 0; }
+    .metric .counter, .metric .rating { order: 1; margin: 0; line-height: 1.2; }
+    .metric p { order: 2; margin: 0; font-size: .9rem; }
+
+    /* carousel cards: equal fixed width instead of text-width */
+    .menu-item, .food-item { flex: 0 0 85%; width: 85%; min-width: 0; max-width: 340px; }
+    #menu .menu-item { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    #menu .menu-item img { width: 160px; height: 160px; object-fit: cover; }
+    .food-item img { width: 100%; }
+
+    .section-title { margin-bottom: 1.4rem; }
+    .container { padding-top: 2.6rem; padding-bottom: 2.6rem; }
+    .contact-item i { width: 22px; flex: none; text-align: center; }
+    .contact-item { display: flex; align-items: center; gap: .7rem; }
+}
+
+/* match the Swiggy rating to the customer counter */
+.metric .rating { font-size: 2rem; font-weight: bold; color: #a04000; }
