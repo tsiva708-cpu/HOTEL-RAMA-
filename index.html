@@ -10,10 +10,14 @@
     <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="pexels-iamabdullahsheik-9738985.jpg">
     <link rel="stylesheet" href="style.css">
+    <script>document.documentElement.classList.add('js')</script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 
 <body>
+
+    <div id="loader" aria-hidden="true"><img src="logo1.png" alt=""><div class="loader-bar"><span></span></div></div>
+    <div class="progress" aria-hidden="true"></div>
 
     <nav>
         <div class="nav-top-row">
@@ -43,6 +47,7 @@
             <h1 class="fade-in">"HERE IS OUR LOVE IN YOUR PLATES"</h1>
             <a href="#menu" class="cta-button fade-in-delay">VIEW OUR MENU</a>
         </div>
+        <a href="#about" class="scroll-cue" aria-label="Scroll down"><span></span></a>
     </header>
 
     <section id="about" class="container">
@@ -177,16 +182,16 @@
         <div class="contact-content">
             <div class="contact-info">
                 <h3>Get in Touch</h3>
-                <p class="contact-item"><i class="fas fa-map-marker-alt"></i> <a class="contact-link"
+                <p class="contact-item" style="--i:0"><i class="fas fa-map-marker-alt"></i> <a class="contact-link"
                         href="https://maps.google.com/?q=G4V2%2BJVG%20Veerapandianpattinam%2C%20Tamil%20Nadu"
                         target="_blank" rel="noopener noreferrer">G4V2+JVG Veerapandianpattinam, Tamil Nadu</a></p>
-                <p class="contact-item"><i class="fas fa-phone"></i> <a class="contact-link"
+                <p class="contact-item" style="--i:1"><i class="fas fa-phone"></i> <a class="contact-link"
                         href="tel:+919942325973">+91 99423 25973</a></p>
-                <p class="contact-item"><i class="fas fa-phone"></i> <a class="contact-link"
+                <p class="contact-item" style="--i:2"><i class="fas fa-phone"></i> <a class="contact-link"
                         href="tel:+917010807559">+91 70108 07559</a></p>
-                <p class="contact-item"><i class="fas fa-envelope"></i> <a class="contact-link"
+                <p class="contact-item" style="--i:3"><i class="fas fa-envelope"></i> <a class="contact-link"
                         href="mailto:hotelramatn69@gmail.com">hotelramatn69@gmail.com</a></p>
-                <p class="contact-item"><i class="fab fa-instagram"></i> <a class="contact-link"
+                <p class="contact-item" style="--i:4"><i class="fab fa-instagram"></i> <a class="contact-link"
                         href="https://www.instagram.com/ramahotel_arumuganeri?igsh=bHZ0aHV0Zmx3NnBo" target="_blank"
                         rel="noopener noreferrer">@ramahotel_arumuganeri</a></p>
             </div>
@@ -201,6 +206,17 @@
     <footer>
         <p>&copy; 2025 Hotel Rama. All Rights Reserved.</p>
     </footer>
+
+    <div class="float-stack">
+        <a class="float-btn" href="tel:+919942325973" aria-label="Call Hotel Rama"><i class="fas fa-phone"></i></a>
+        <a class="float-btn" href="https://maps.google.com/?q=G4V2%2BJVG%20Veerapandianpattinam%2C%20Tamil%20Nadu" target="_blank" rel="noopener noreferrer" aria-label="Get directions"><i class="fas fa-map-marker-alt"></i></a>
+        <button class="float-btn float-top" type="button" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+    </div>
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+        <button class="lb-close" type="button" aria-label="Close">&times;</button>
+        <img alt="">
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
 
     <script src="script.js" defer></script>
 </body>
